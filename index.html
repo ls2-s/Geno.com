@@ -9,21 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
 
   body {
-    font-family: 'Cairo', 'Tahoma', sans-serif;
-    background: linear-gradient(-45deg, #2a0722, #4a0e3c, #1a0525, #5a0f45, #2a0722);
-    background-size: 400% 400%;
+    font-family:'Cairo','Tahoma',sans-serif;
+    background: linear-gradient(-45deg,#2a0722,#4a0e3c,#1a0525,#5a0f45,#2a0722);
+    background-size:400% 400%;
     animation: bgMove 20s ease infinite;
-    color: #fff;
-    direction: rtl;
-    height: 100vh;
-    height: 100dvh;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeSpeed;
+    color:#fff; direction:rtl;
+    height:100vh; height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeSpeed;
   }
 
   @keyframes bgMove {
@@ -31,7 +28,7 @@
     50%      { background-position: 100% 50%; }
   }
 
-  /* ===== طبقة العناصر المتساقطة ===== */
+  /* ===== العناصر المتساقطة ===== */
   #fallingLayer {
     position: fixed; inset: 0;
     overflow: hidden; pointer-events: none;
@@ -64,6 +61,277 @@
 
   #fallingLayer.paused .falling { animation-play-state: paused; }
 
+  /* ==========================================================
+     💕 عداد "مع بعض من 3 أبريل 2026"
+     ========================================================== */
+  .sinceCounter {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    z-index: 55;
+    display: none;
+    padding: 2px;
+    border-radius: 50px;
+    background: linear-gradient(135deg,
+      #ff6ec4 0%, #c44dff 20%, #7f9eff 40%,
+      #6ee7ff 60%, #c44dff 80%, #ff6ec4 100%);
+    background-size: 400% 400%;
+    animation:
+      sinceIridescent 7s linear infinite,
+      sincePulse 2.4s ease-in-out infinite;
+    will-change: background-position, box-shadow;
+    pointer-events: none;
+    box-shadow:
+      0 0 10px rgba(196,77,255,0.30),
+      0 0 20px rgba(255,110,196,0.15);
+  }
+
+  .sinceCounter.show { display: inline-flex; }
+
+  @keyframes sinceIridescent {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 400% 50%; }
+  }
+
+  @keyframes sincePulse {
+    0%, 100% {
+      box-shadow:
+        0 0 10px rgba(196,77,255,0.30),
+        0 0 20px rgba(255,110,196,0.15);
+    }
+    50% {
+      box-shadow:
+        0 0 20px rgba(196,77,255,0.60),
+        0 0 38px rgba(255,110,196,0.35);
+    }
+  }
+
+  .sinceInner {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 12px;
+    border-radius: 48px;
+    background: linear-gradient(160deg, #1a0525 0%, #2a0722 55%, #2a1030 100%);
+    overflow: hidden;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+
+  .sinceInner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(100deg,
+      transparent 0%, rgba(255,255,255,0.10) 50%, transparent 100%);
+    animation: sinceShine 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes sinceShine {
+    0%   { left: -60%; }
+    55%  { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  .sinceHeart {
+    font-size: 15px;
+    display: inline-block;
+    animation: sinceHeartBeat 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px rgba(255,110,196,0.6));
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes sinceHeartBeat {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.3); }
+  }
+
+  .sinceText {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sinceText strong {
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    background: linear-gradient(180deg, #ffffff 0%, #ffd6ec 60%, #ff6ec4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 4px rgba(255,110,196,0.4));
+    letter-spacing: 0.3px;
+  }
+
+  .sinceLabel {
+    font-size: 12px;
+    color: rgba(255,255,255,0.88);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .sinceDot {
+    opacity: 0.6;
+    font-size: 10px;
+    margin: 0 2px;
+  }
+
+  .sinceClock {
+    font-size: 11px;
+    color: #ffd6ec;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    letter-spacing: 0.3px;
+  }
+
+  /* ==========================================================
+     🎂 لافتة عدّاد عيد الميلاد
+     ========================================================== */
+  .topBanner {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: calc(100% - 28px);
+    max-width: 400px;
+    padding: 2.5px;
+    border-radius: 22px;
+    background: linear-gradient(
+      135deg,
+      #ff4d8d 0%, #ff6ec4 20%, #ffb3d9 40%,
+      #c44dff 60%, #ff6ec4 80%, #ff4d8d 100%
+    );
+    background-size: 300% 300%;
+    box-shadow:
+      0 0 22px rgba(255,110,196,0.55),
+      0 10px 28px rgba(255,77,141,0.30);
+    display: none;
+    animation:
+      bannerGradient 5s ease infinite,
+      bannerPulse 2.4s ease-in-out infinite;
+    will-change: transform, box-shadow, background-position;
+  }
+
+  .topBanner.show { display: block; }
+
+  @keyframes bannerGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  @keyframes bannerPulse {
+    0%, 100% {
+      transform: translateX(-50%) translateY(0) scale(1);
+      box-shadow:
+        0 0 20px rgba(255,110,196,0.50),
+        0 8px 24px rgba(255,77,141,0.25);
+    }
+    50% {
+      transform: translateX(-50%) translateY(-3px) scale(1.025);
+      box-shadow:
+        0 0 34px rgba(255,110,196,0.85),
+        0 14px 34px rgba(255,77,141,0.45);
+    }
+  }
+
+  .bannerInner {
+    background: linear-gradient(160deg, #1a0525 0%, #2a0722 55%, #3d0a30 100%);
+    border-radius: 19.5px;
+    padding: 10px 12px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bannerInner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(100deg,
+      transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+    animation: bannerShine 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes bannerShine {
+    0%   { left: -60%; }
+    55%  { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  .bannerTitle {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffd6ec;
+    text-align: center;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(255,110,196,0.7);
+    position: relative;
+    z-index: 1;
+  }
+
+  .bannerCountdown {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bannerUnit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+  }
+
+  .bannerNum {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    background: linear-gradient(180deg, #ffffff 0%, #ffb3d9 70%, #ff6ec4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 6px rgba(255,110,196,0.5));
+    letter-spacing: 0.5px;
+  }
+
+  .bannerLbl {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    margin-top: 3px;
+    letter-spacing: 0.3px;
+  }
+
+  .bannerSep {
+    color: rgba(255,110,196,0.7);
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 900;
+  }
+
   /* ===== الشاشات ===== */
   .screen {
     position: fixed; inset: 0;
@@ -71,36 +339,53 @@
     transform: scale(0.96);
     transition: opacity 0.6s ease, transform 0.6s ease;
     z-index: 10;
-    padding: 24px 18px;
+    padding: 22px 16px;
     align-items: center; justify-content: center; flex-direction: column;
+  }
+
+  #lockScreen {
+    padding-top: calc(60px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #kissScreen {
+    padding-top: calc(120px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   #mainScreen {
     overflow-y: auto; justify-content: flex-start;
-    padding: 32px 18px calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 28px 16px calc(50px + env(safe-area-inset-bottom, 0px));
     -webkit-overflow-scrolling: touch;
   }
 
-  /* ===== الكارت الزجاجي ===== */
+  /* ===== الكارت ===== */
   .card {
     position: relative;
     width: 100%; max-width: 440px;
     background: rgba(255,255,255,0.07);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 28px;
-    padding: 38px 26px;
+    border-radius: 26px;
+    padding: 34px 22px;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(255,60,130,0.25), inset 0 1px 0 rgba(255,255,255,0.18);
+    box-shadow: 0 20px 50px rgba(255,60,130,0.22),
+                inset 0 1px 0 rgba(255,255,255,0.16);
     transform: translateZ(0);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .card { background: rgba(42,7,34,0.88); }
+    .card { background: rgba(42,7,34,0.9); }
   }
 
   .lock-icon {
-    font-size: 52px; margin-bottom: 10px;
+    font-size: 48px; margin-bottom: 8px;
+    display: inline-block;
     animation: pulse 2s ease-in-out infinite;
   }
 
@@ -110,14 +395,14 @@
   }
 
   .card h1 {
-    font-size: 24px; font-weight: 900; margin-bottom: 8px;
+    font-size: 22px; font-weight: 900; margin-bottom: 8px;
     background: linear-gradient(45deg, #ff6ec4, #ffd1dc, #ff4d8d);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
   .sub {
-    font-size: 15px; color: rgba(255,255,255,0.72);
-    margin-bottom: 22px; line-height: 1.8;
+    font-size: 14px; color: rgba(255,255,255,0.72);
+    margin-bottom: 20px; line-height: 1.8;
   }
 
   .sub .hint {
@@ -127,65 +412,61 @@
     border: 1px solid rgba(255,110,196,0.4);
     border-radius: 30px;
     color: #ffd6ec; font-weight: 700; letter-spacing: 1px;
+    font-size: 13px;
   }
 
   input {
-    width: 100%; padding: 16px 20px;
+    width: 100%; padding: 15px 18px;
     border-radius: 50px;
     border: 2px solid rgba(255,255,255,0.25);
-    background: rgba(255,255,255,0.1); color: #fff;
-    font-size: 19px; font-weight: 700;
+    background: rgba(255,255,255,0.08); color: #fff;
+    font-size: 18px; font-weight: 700;
     text-align: center; letter-spacing: 2px;
     outline: none; font-family: 'Cairo', sans-serif;
-    transition: border-color 0.3s ease, background 0.3s ease;
+    transition: border-color 0.25s ease;
     -webkit-appearance: none;
   }
 
   input::placeholder {
-    color: rgba(255,255,255,0.45);
-    letter-spacing: 1px; font-weight: 400; font-size: 15px;
+    color: rgba(255,255,255,0.42);
+    letter-spacing: 1px; font-weight: 400; font-size: 14px;
   }
 
-  input:focus {
-    border-color: #ff6ec4;
-    background: rgba(255,255,255,0.15);
-  }
+  input:focus { border-color: #ff6ec4; }
 
-  button {
-    width: 100%; padding: 16px; margin-top: 16px;
+  /* أزرار أساسية */
+  .btn-primary {
+    width: 100%; padding: 15px; margin-top: 14px;
     border: none; border-radius: 50px;
     background: linear-gradient(45deg, #ff4d8d, #ff6ec4, #c44dff);
     background-size: 200% 200%; color: #fff;
-    font-size: 18px; font-weight: 700;
+    font-size: 17px; font-weight: 700;
     font-family: 'Cairo', sans-serif; cursor: pointer;
     touch-action: manipulation; -webkit-appearance: none;
     transition: transform 0.15s ease, background-position 0.5s ease;
-    will-change: transform;
   }
 
-  button:hover { background-position: 100% 50%; }
-  button:active { transform: scale(0.97); }
+  .btn-primary:hover { background-position: 100% 50%; }
+  .btn-primary:active { transform: scale(0.97); }
 
   .error-msg {
-    color: #ff9bbd; font-size: 14px; font-weight: 700;
-    margin-top: 14px; min-height: 20px;
-    opacity: 0; transition: opacity 0.3s ease;
+    color: #ff9bbd; font-size: 13px; font-weight: 700;
+    margin-top: 12px; min-height: 18px;
+    opacity: 0; transition: opacity 0.25s ease;
   }
 
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-10px); }
-    40% { transform: translateX(10px); }
-    60% { transform: translateX(-6px); }
-    80% { transform: translateX(6px); }
+    20% { transform: translateX(-9px); }
+    40% { transform: translateX(9px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
   }
-  .shake { animation: shake 0.45s ease; }
+  .shake { animation: shake 0.4s ease; }
 
   /* ===== شاشة البوسة ===== */
-  #kissScreen .card { padding: 42px 26px 34px; }
-
   .kiss-emoji {
-    font-size: 64px; margin-bottom: 14px;
+    font-size: 56px; margin-bottom: 12px;
     display: inline-block;
     animation: kissWiggle 2s ease-in-out infinite;
   }
@@ -195,7 +476,7 @@
     50%      { transform: rotate(8deg) scale(1.1); }
   }
 
-  /* ===== انفجار البوسة (الضخم) ===== */
+  /* ===== انفجار البوسة ===== */
   #kissBurst {
     position: fixed; inset: 0;
     pointer-events: none; z-index: 100;
@@ -239,8 +520,7 @@
   .kiss-text-big {
     position: absolute; top: 50%; left: 50%;
     font-size: clamp(52px, 13vw, 110px);
-    font-weight: 900;
-    color: #fff;
+    font-weight: 900; color: #fff;
     text-shadow:
       0 0 10px #ff6ec4,
       0 0 25px #ff4d8d,
@@ -248,8 +528,7 @@
       0 0 95px #c44dff,
       0 0 150px #c44dff;
     white-space: nowrap; letter-spacing: 2px;
-    z-index: 5;
-    opacity: 0;
+    z-index: 5; opacity: 0;
     animation: kissTextPop 2.3s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
     will-change: transform, opacity;
   }
@@ -264,7 +543,7 @@
 
   /* ===== العد التنازلي ===== */
   .eyes {
-    font-size: 24px; font-weight: 900; color: #ffd6ec;
+    font-size: 22px; font-weight: 900; color: #ffd6ec;
     text-shadow: 0 0 18px rgba(255,110,196,0.8);
     margin-bottom: 18px;
     animation: pulse 2s ease-in-out infinite;
@@ -325,31 +604,202 @@
   }
   .hearts-row.show { opacity: 1; }
 
+  /* ==========================================================
+     💌 زرار "بصي كده هنا" — شفاف بألوان الصفحة
+     ========================================================== */
+  .kissReplyBtn {
+    display: none;
+    margin: 26px auto 8px;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 50px;
+    position: relative;
+    font-family: 'Cairo', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffd6ec;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    background: linear-gradient(135deg,
+      rgba(255,110,196,0.18),
+      rgba(196,77,255,0.12),
+      rgba(255,77,141,0.18));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-shadow: 0 0 10px rgba(255,110,196,0.6);
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    will-change: transform;
+  }
+
+  /* برواز متدرّج متحرك باستخدام mask */
+  .kissReplyBtn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50px;
+    padding: 2px;
+    background: linear-gradient(135deg,
+      #ff6ec4 0%, #c44dff 35%, #ff4d8d 70%, #ff6ec4 100%);
+    background-size: 220% 220%;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    animation: replyBorder 3.5s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* لمعة بتمشي فوق الزرار */
+  .kissReplyBtn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 45%; height: 100%;
+    background: linear-gradient(100deg,
+      transparent 0%,
+      rgba(255,255,255,0.22) 50%,
+      transparent 100%);
+    animation: replyShine 4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .kissReplyBtn.show {
+    display: inline-block;
+    animation:
+      replyPulse 2s ease-in-out infinite,
+      replyPop 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .kissReplyBtn span { position: relative; z-index: 3; }
+
+  @keyframes replyBorder {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  @keyframes replyShine {
+    0%   { left: -60%; }
+    55%  { left: 130%; }
+    100% { left: 130%; }
+  }
+
+  @keyframes replyPulse {
+    0%, 100% {
+      box-shadow:
+        0 0 16px rgba(255,110,196,0.30),
+        inset 0 0 14px rgba(255,110,196,0.10);
+    }
+    50% {
+      box-shadow:
+        0 0 30px rgba(255,110,196,0.65),
+        inset 0 0 22px rgba(196,77,255,0.20);
+    }
+  }
+
+  @keyframes replyPop {
+    0%   { opacity: 0; transform: scale(0.55) translateY(12px); }
+    60%  { opacity: 1; transform: scale(1.08) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .kissReplyBtn:hover { transform: scale(1.05); }
+  .kissReplyBtn:active { transform: scale(0.95); }
+
+  /* ===== موبايل ===== */
   @media (max-width: 480px) {
-    .card { padding: 30px 20px; border-radius: 22px; }
-    .card h1 { font-size: 21px; }
+    .card { padding: 28px 18px; border-radius: 22px; }
+    .card h1 { font-size: 20px; }
     .main-card h1 { font-size: 24px; }
     .typed-letter { font-size: 17px; line-height: 2; }
     #countNum { font-size: 100px; }
     .eyes { font-size: 20px; }
-    .kiss-emoji { font-size: 54px; }
+    .kiss-emoji { font-size: 52px; }
     .card {
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       background: rgba(42,7,34,0.55);
     }
+    .bannerNum { font-size: 15px; }
+    .bannerUnit { min-width: 40px; }
+    .bannerLbl { font-size: 8.5px; }
+    .bannerTitle { font-size: 11px; }
+
+    .sinceInner { padding: 6px 11px 6px 10px; gap: 6px; font-size: 11px; }
+    .sinceHeart { font-size: 13px; }
+    .sinceText strong { font-size: 14px; }
+    .sinceLabel { font-size: 11px; }
+    .sinceClock { font-size: 10px; }
+
+    .kissReplyBtn { font-size: 15.5px; padding: 13px 28px; }
+  }
+
+  @media (max-height: 500px) {
+    .sinceInner { padding: 5px 10px; gap: 5px; font-size: 10px; }
+    .sinceHeart { font-size: 12px; }
+    .sinceText strong { font-size: 13px; }
+    .sinceLabel { font-size: 10px; }
+    .sinceClock { font-size: 9px; }
   }
 
   #mainScreen::-webkit-scrollbar { width: 6px; }
   #mainScreen::-webkit-scrollbar-thumb {
     background: rgba(255,110,196,0.4); border-radius: 10px;
   }
+  #lockScreen::-webkit-scrollbar,
+  #kissScreen::-webkit-scrollbar { width: 0; }
 </style>
 </head>
 <body>
 
   <div id="fallingLayer"></div>
 
-  <!-- ===== 1) شاشة الباسوورد ===== -->
+  <!-- 💕 عداد "مع بعض" -->
+  <div class="sinceCounter show" id="sinceCounter">
+    <div class="sinceInner">
+      <span class="sinceHeart">💕</span>
+      <span class="sinceText">
+        <strong id="sDays">0</strong>
+        <span class="sinceLabel">يوم مع بعض</span>
+        <span class="sinceDot">•</span>
+        <span class="sinceClock" id="sClock">00:00:00</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- 🎂 لافتة عيد الميلاد -->
+  <div class="topBanner" id="topBanner" role="status" aria-live="polite">
+    <div class="bannerInner">
+      <div class="bannerTitle">✨ عيد ميلادك ✨</div>
+      <div class="bannerCountdown">
+        <div class="bannerUnit">
+          <span class="bannerNum" id="bDays">--</span>
+          <span class="bannerLbl">يوم</span>
+        </div>
+        <span class="bannerSep">•</span>
+        <div class="bannerUnit">
+          <span class="bannerNum" id="bHours">--</span>
+          <span class="bannerLbl">ساعة</span>
+        </div>
+        <span class="bannerSep">•</span>
+        <div class="bannerUnit">
+          <span class="bannerNum" id="bMins">--</span>
+          <span class="bannerLbl">دقيقة</span>
+        </div>
+        <span class="bannerSep">•</span>
+        <div class="bannerUnit">
+          <span class="bannerNum" id="bSecs">--</span>
+          <span class="bannerLbl">ثانية</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 1) الباسوورد ===== -->
   <div class="screen" id="lockScreen" style="display:flex; opacity:1; transform:scale(1);">
     <div class="card" id="lockCard">
       <div class="lock-icon">🔐</div>
@@ -358,12 +808,12 @@
       <input type="password" id="passInput" placeholder="الباسورد"
              autocomplete="off" autocapitalize="off" autocorrect="off"
              spellcheck="false" inputmode="text">
-      <button id="unlockBtn">افتح يا قلب 💗</button>
+      <button id="unlockBtn" class="btn-primary">افتح يا قلب 💗</button>
       <p id="errorMsg" class="error-msg"></p>
     </div>
   </div>
 
-  <!-- ===== 2) شاشة البوسة (هي اللي تكتب) ===== -->
+  <!-- ===== 2) البوسة ===== -->
   <div class="screen" id="kissScreen">
     <div class="card" id="kissCard">
       <div class="kiss-emoji">🙃</div>
@@ -376,12 +826,12 @@
       <input type="text" id="kissInput" placeholder="اكتبي البوسة هنا..."
              autocomplete="off" autocapitalize="off" autocorrect="off"
              spellcheck="false" inputmode="text">
-      <button id="kissBtn">افتحي 💋</button>
+      <button id="kissBtn" class="btn-primary">افتحي 💋</button>
       <p id="kissError" class="error-msg"></p>
     </div>
   </div>
 
-  <!-- ===== 3) شاشة العد التنازلي ===== -->
+  <!-- ===== 3) العد التنازلي ===== -->
   <div class="screen" id="countdownScreen">
     <p class="eyes">غمضي عينيك 👀✨</p>
     <div id="countNum">5</div>
@@ -395,19 +845,30 @@
       <h1>لـ جنات 🌹</h1>
       <div class="typed-letter" id="typedLetter"></div>
       <div class="hearts-row" id="heartsRow">🌹🦋💖🦋🌹</div>
+
+      <!-- 💌 زرار "بصي كده هنا" -->
+      <button class="kissReplyBtn" id="kissReplyBtn" aria-label="بصي كده هنا">
+        <span>بصي كده هنا 🙈</span>
+      </button>
     </div>
   </div>
 
-  <!-- طبقة انفجار البوسة -->
   <div id="kissBurst"></div>
 
 <script>
   'use strict';
 
-  /* ================== الإعدادات ================== */
+  /* ================== إعدادات ================== */
   const PASSWORD = "GZ";
   const NAMES    = ["𝐺𝑂𝐺𝑂", "𝐺𝐸𝑁𝑂𝑂", "𝐺𝐴𝑁𝐴𝑇", "𝑍𝐼𝐴𝐷"];
   const EMOJIS   = ["🌹", "🦋", "🌸", "💖", "🌷", "💕", "🌹", "💗", "🌺", "❤️"];
+
+  const BIRTHDAY_TS = new Date(2027, 0, 2, 0, 0, 0, 0).getTime();
+  const SINCE_TS    = new Date(2026, 3, 3, 0, 0, 0, 0).getTime();
+
+  // 💌 بيانات زرار الواتساب
+  const WA_PHONE = "201505146366";
+  const WA_MSG   = "طز فيكي ي جنااااااات🌚♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥💕🌎";
 
   const letterText = `انتي مش حبيبتي النهارده وبس… انتي حبيبتي كل يوم، وكل وقت.
 وكل يوم بيعدي بتأكديلي إني اخترت صح، وقد إيه وجودك فارقلي في حياتي.
@@ -436,6 +897,17 @@
   const fallingLayer    = document.getElementById("fallingLayer");
   const typedLetterEl   = document.getElementById("typedLetter");
   const heartsRow       = document.getElementById("heartsRow");
+  const topBanner       = document.getElementById("topBanner");
+  const sinceCounter    = document.getElementById("sinceCounter");
+  const kissReplyBtn    = document.getElementById("kissReplyBtn");
+
+  const sDays  = document.getElementById("sDays");
+  const sClock = document.getElementById("sClock");
+
+  const bDays  = document.getElementById("bDays");
+  const bHours = document.getElementById("bHours");
+  const bMins  = document.getElementById("bMins");
+  const bSecs  = document.getElementById("bSecs");
 
   /* ================== كشف الجهاز ================== */
   const isMobile     = window.innerWidth < 600;
@@ -444,21 +916,88 @@
       ? (isLowEnd ? 14 : 22)
       : (isLowEnd ? 26 : 38);
 
+  /* ================== أدوات ================== */
+  const pad2 = n => n < 10 ? "0" + n : "" + n;
+  const pad3 = n => n < 10 ? "00" + n : n < 100 ? "0" + n : "" + n;
+
+  /* ================== العدّادات ================== */
+  let bannerPrev = { d: -1, h: -1, m: -1, s: -1 };
+  let sincePrev  = { d: -1, t: "" };
+
+  function updateBirthday() {
+    const diff = BIRTHDAY_TS - Date.now();
+    if (diff <= 0) {
+      if (bannerPrev.d === 0) return;
+      bDays.textContent  = "00";
+      bHours.textContent = "00";
+      bMins.textContent  = "00";
+      bSecs.textContent  = "00";
+      bannerPrev = { d: 0, h: 0, m: 0, s: 0 };
+      return;
+    }
+    const totalSec = Math.floor(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    if (d !== bannerPrev.d) { bDays.textContent  = pad3(d); bannerPrev.d = d; }
+    if (h !== bannerPrev.h) { bHours.textContent = pad2(h); bannerPrev.h = h; }
+    if (m !== bannerPrev.m) { bMins.textContent  = pad2(m); bannerPrev.m = m; }
+    if (s !== bannerPrev.s) { bSecs.textContent  = pad2(s); bannerPrev.s = s; }
+  }
+
+  function updateSince() {
+    const diff = Date.now() - SINCE_TS;
+    if (diff < 0) {
+      if (sincePrev.d !== 0) { sDays.textContent = "0"; sincePrev.d = 0; }
+      if (sincePrev.t !== "00:00:00") { sClock.textContent = "00:00:00"; sincePrev.t = "00:00:00"; }
+      return;
+    }
+    const totalSec = Math.floor(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const t = pad2(h) + ":" + pad2(m) + ":" + pad2(s);
+
+    if (d !== sincePrev.d) { sDays.textContent = d; sincePrev.d = d; }
+    if (t !== sincePrev.t) { sClock.textContent = t; sincePrev.t = t; }
+  }
+
+  function updateCounters() {
+    if (document.hidden) return;
+    updateBirthday();
+    updateSince();
+  }
+
+  updateCounters();
+  setInterval(updateCounters, 1000);
+
   /* ================== دوال الشاشات ================== */
   function showScreen(el) {
     el.style.display = "flex";
     void el.offsetHeight;
     el.style.opacity = "1";
     el.style.transform = "scale(1)";
+
+    if (el === lockScreen)  sinceCounter.classList.add("show");
+    else                    sinceCounter.classList.remove("show");
+
+    if (el === kissScreen)  topBanner.classList.add("show");
+    else                    topBanner.classList.remove("show");
   }
 
   function hideScreen(el) {
     el.style.opacity = "0";
     el.style.transform = "scale(1.06)";
     setTimeout(() => { el.style.display = "none"; }, 650);
+
+    if (el === lockScreen) sinceCounter.classList.remove("show");
+    if (el === kissScreen) topBanner.classList.remove("show");
   }
 
-  /* ================== 1) شاشة الباسوورد ================== */
+  /* ================== 1) الباسوورد ================== */
   function tryUnlock() {
     const value = passInput.value.trim().toUpperCase();
 
@@ -490,23 +1029,20 @@
     if (errorMsg.style.opacity !== "0") errorMsg.style.opacity = "0";
   });
 
-  /* ================== 2) شاشة البوسة ================== */
+  /* ================== 2) البوسة ================== */
   let kissOpened = false;
 
-  // نقبل أي شكل قريب من "اممممححح" (مش شرط نفس عدد الحروف)
   function isValidKiss(str) {
     const normalized = str
       .trim()
       .replace(/\s+/g, "")
       .replace(/[أإآٱ]/g, "ا")
       .replace(/[\u064B-\u0652]/g, "");
-
     return /^ا+م{3,}ح{2,}$/.test(normalized);
   }
 
   function tryKiss() {
     if (kissOpened) return;
-
     if (isValidKiss(kissInput.value)) {
       kissError.style.opacity = "0";
       burstKiss();
@@ -529,12 +1065,13 @@
     if (kissError.style.opacity !== "0") kissError.style.opacity = "0";
   });
 
-  /* ================== انفجار البوسة (ضخم وجميل) ================== */
+  /* ================== انفجار البوسة ================== */
   function burstKiss() {
     if (kissOpened) return;
     kissOpened = true;
 
-    // 1) الفلاش + الدواير المتوسعة + النص الكبير
+    topBanner.classList.remove("show");
+
     kissBurst.classList.add("active");
     kissBurst.innerHTML = `
       <div class="kiss-flash"></div>
@@ -544,7 +1081,6 @@
       <div class="kiss-text-big">اممممححح 💋</div>
     `;
 
-    // 2) موجة بوسات وقلوب بتطير في كل اتجاه
     const emojis = ["💋", "💕", "💖", "😘", "💗", "❤️", "💞", "💓", "💝", "🌹", "🌸"];
     const total  = isMobile ? 24 : 40;
     const cx     = window.innerWidth / 2;
@@ -581,7 +1117,6 @@
       `;
       frag.appendChild(h);
 
-      // نبدأ الحركة في الفريم الجاي عشان الـ transition يشتغل
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           h.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.15) rotate(${rot}deg)`;
@@ -594,11 +1129,9 @@
 
     kissBurst.appendChild(frag);
 
-    // 3) بعد ما الانفجار يخلص → العد التنازلي
     setTimeout(() => {
       kissBurst.classList.remove("active");
       setTimeout(() => { kissBurst.innerHTML = ""; }, 400);
-
       hideScreen(kissScreen);
       setTimeout(startCountdown, 650);
     }, 2600);
@@ -608,27 +1141,23 @@
   function startCountdown() {
     showScreen(countdownScreen);
     let n = 5;
-
     function tick() {
       if (n === 0) {
         hideScreen(countdownScreen);
         setTimeout(startMain, 400);
         return;
       }
-
       countNum.textContent = n;
       countNum.classList.remove("pop");
       void countNum.offsetWidth;
       countNum.classList.add("pop");
-
       n--;
       setTimeout(tick, 1000);
     }
-
     setTimeout(tick, 500);
   }
 
-  /* ================== 4) الشاشة الرئيسية + الكتابة حرف حرف ================== */
+  /* ================== 4) الشاشة الرئيسية ================== */
   function typeLetter(text, el, charsPerSecond, onDone) {
     let startTime = null;
     let lastShown = -1;
@@ -636,7 +1165,6 @@
 
     function frame(ts) {
       if (startTime === null) startTime = ts;
-
       const elapsedSec = (ts - startTime) / 1000;
       const shouldShow = Math.min(total, Math.floor(elapsedSec * charsPerSecond));
 
@@ -645,11 +1173,8 @@
         lastShown = shouldShow;
       }
 
-      if (shouldShow < total) {
-        requestAnimationFrame(frame);
-      } else if (onDone) {
-        onDone();
-      }
+      if (shouldShow < total) requestAnimationFrame(frame);
+      else if (onDone) onDone();
     }
     requestAnimationFrame(frame);
   }
@@ -660,14 +1185,33 @@
     typedLetterEl.textContent = "";
     typedLetterEl.classList.remove("done");
     heartsRow.classList.remove("show");
+    kissReplyBtn.classList.remove("show");   // نخفي الزرار في الأول
 
     setTimeout(() => {
       typeLetter(letterText, typedLetterEl, 45, () => {
         typedLetterEl.classList.add("done");
         heartsRow.classList.add("show");
+
+        // 💌 إظهار الزرار بعد ما الكلام يخلص بشوية
+        setTimeout(() => kissReplyBtn.classList.add("show"), 900);
       });
     }, 500);
   }
+
+  /* ================== زرار "بصي كده هنا" ================== */
+  kissReplyBtn.addEventListener("click", () => {
+    // نبني رابط واتساب مع الرسالة المشفّرة
+    const url = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(WA_MSG);
+
+    // نحاول نفتح في تاب جديد
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+
+    // لو المتصفح منع الـ popup (زي بعض المتصفحات على الموبايل)
+    if (!win) {
+      // فتح في نفس التاب كحل بديل
+      window.location.href = url;
+    }
+  });
 
   /* ================== العناصر المتساقطة ================== */
   function createFallingItem() {
@@ -707,8 +1251,12 @@
 
   /* ================== إيقاف الأنيميشن لما التاب يتقفل ================== */
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) fallingLayer.classList.add("paused");
-    else                fallingLayer.classList.remove("paused");
+    if (document.hidden) {
+      fallingLayer.classList.add("paused");
+    } else {
+      fallingLayer.classList.remove("paused");
+      updateCounters();
+    }
   });
 
   /* ================== تركيز أولي ================== */
