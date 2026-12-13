@@ -11,7 +11,6 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
-
   body {
     font-family:'Cairo','Tahoma',sans-serif;
     background: linear-gradient(-45deg,#2a0722,#4a0e3c,#1a0525,#5a0f45,#2a0722);
@@ -22,782 +21,302 @@
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeSpeed;
   }
+  @keyframes bgMove { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  body.paused { animation-play-state: paused; }
 
-  @keyframes bgMove {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
-  }
-
-  /* ===== العناصر المتساقطة ===== */
-  #fallingLayer {
+  /* 🎨 Canvas بدل عناصر DOM المتساقطة */
+  #fallingCanvas {
     position: fixed; inset: 0;
-    overflow: hidden; pointer-events: none;
-    z-index: 1; contain: strict;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+    contain: strict;
   }
 
-  .falling {
-    position: absolute; top: 0;
-    will-change: transform;
-    animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
-    user-select: none; pointer-events: none; opacity: 0.9;
-    backface-visibility: hidden;
+  .musicToggle {
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: calc(14px + env(safe-area-inset-left, 0px));
+    z-index: 70; width: 40px; height: 40px; border-radius: 50%;
+    border: 1.5px solid rgba(255,110,196,0.55);
+    background: rgba(42, 7, 34, 0.85);
+    color: #ffd6ec; font-size: 18px; font-weight: 900;
+    cursor: pointer; display: none;
+    align-items: center; justify-content: center; touch-action: manipulation;
+    box-shadow: 0 0 12px rgba(255,110,196,0.35), 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform 0.2s ease;
+    -webkit-appearance: none;
   }
-
-  .falling.name {
-    font-weight: 700; color: #ffd6ec;
-    text-shadow: 0 0 8px rgba(255,110,196,0.9), 0 0 16px rgba(255,77,141,0.55);
-    white-space: nowrap;
+  .musicToggle.show { display: inline-flex; }
+  .musicToggle:active { transform: scale(0.92); }
+  .musicToggle.playing { animation: musicPulse 1.8s ease-in-out infinite; }
+  @keyframes musicPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(255,110,196,0.35), 0 4px 12px rgba(0,0,0,0.35); }
+    50%      { box-shadow: 0 0 24px rgba(255,110,196,0.85), 0 4px 16px rgba(196,77,255,0.4); }
   }
+  @media (max-width: 480px) { .musicToggle { width: 36px; height: 36px; font-size: 16px; } }
 
-  .falling.emoji { filter: drop-shadow(0 0 6px rgba(255,110,196,0.5)); }
-
-  @keyframes fall {
-    0%   { transform: translate3d(0, -15vh, 0)     rotate(0deg); }
-    25%  { transform: translate3d(28px, 20vh, 0)   rotate(90deg); }
-    50%  { transform: translate3d(-18px, 50vh, 0)  rotate(180deg); }
-    75%  { transform: translate3d(22px, 80vh, 0)   rotate(270deg); }
-    100% { transform: translate3d(-12px, 120vh, 0) rotate(360deg); }
-  }
-
-  #fallingLayer.paused .falling { animation-play-state: paused; }
-
-  /* ==========================================================
-     ⭐ الفوتر الثابت (جنب من تحت) — هاكر جرين
-     ========================================================== */
   .devFooter {
-    position: fixed;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    left: calc(10px + env(safe-area-inset-left, 0px));
-    z-index: 60;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 12px;
-    border-radius: 6px;
+    position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+    z-index: 60; display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 6px;
     background: rgba(0, 10, 0, 0.72);
     border: 1px solid rgba(0, 255, 65, 0.45);
-    box-shadow:
-      0 0 8px rgba(0, 255, 65, 0.35),
-      0 0 18px rgba(0, 255, 65, 0.15),
-      inset 0 0 8px rgba(0, 255, 65, 0.08);
+    box-shadow: 0 0 8px rgba(0, 255, 65, 0.35), inset 0 0 8px rgba(0, 255, 65, 0.08);
     font-family: 'Share Tech Mono', 'Courier New', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
     color: #00ff41;
-    text-shadow:
-      0 0 4px rgba(0, 255, 65, 0.85),
-      0 0 10px rgba(0, 255, 65, 0.5);
-    pointer-events: none;
-    user-select: none;
-    white-space: nowrap;
-    animation: hackerGlow 2.4s ease-in-out infinite;
-    direction: ltr; /* عشان الإنجليزي يظهر صح */
+    text-shadow: 0 0 4px rgba(0, 255, 65, 0.85);
+    pointer-events: none; user-select: none; white-space: nowrap;
+    animation: hackerGlow 3s ease-in-out infinite; direction: ltr;
   }
-
   @keyframes hackerGlow {
-    0%, 100% {
-      border-color: rgba(0, 255, 65, 0.45);
-      box-shadow:
-        0 0 8px rgba(0, 255, 65, 0.35),
-        0 0 18px rgba(0, 255, 65, 0.15),
-        inset 0 0 8px rgba(0, 255, 65, 0.08);
-    }
-    50% {
-      border-color: rgba(0, 255, 65, 0.9);
-      box-shadow:
-        0 0 14px rgba(0, 255, 65, 0.7),
-        0 0 30px rgba(0, 255, 65, 0.35),
-        inset 0 0 12px rgba(0, 255, 65, 0.18);
-    }
+    0%, 100% { border-color: rgba(0, 255, 65, 0.45); box-shadow: 0 0 8px rgba(0, 255, 65, 0.35), inset 0 0 8px rgba(0, 255, 65, 0.08); }
+    50%      { border-color: rgba(0, 255, 65, 0.9); box-shadow: 0 0 14px rgba(0, 255, 65, 0.7), inset 0 0 12px rgba(0, 255, 65, 0.18); }
   }
-
-  .devFooter .devPrefix {
-    color: #7dff9c;
-    font-weight: 400;
-    text-shadow: 0 0 6px rgba(125, 255, 156, 0.7);
-    font-size: 10.5px;
-    letter-spacing: 0.5px;
-  }
-
-  .devFooter .devName {
-    color: #00ff41;
-    font-weight: 900;
-    letter-spacing: 1.2px;
-  }
-
+  .devFooter .devPrefix { color: #7dff9c; font-weight: 400; font-size: 10.5px; letter-spacing: 0.5px; }
+  .devFooter .devName { color: #00ff41; font-weight: 900; letter-spacing: 1.2px; }
   .devFooter .caret {
-    display: inline-block;
-    width: 7px;
-    height: 12px;
-    background: #00ff41;
-    margin-left: 2px;
+    display: inline-block; width: 7px; height: 12px; background: #00ff41; margin-left: 2px;
     box-shadow: 0 0 8px rgba(0, 255, 65, 0.9);
-    animation: caretBlink 1s steps(2) infinite;
-    vertical-align: middle;
-    border-radius: 1px;
+    animation: caretBlink 1s steps(2) infinite; vertical-align: middle; border-radius: 1px;
   }
-
-  @keyframes caretBlink {
-    0%, 50%   { opacity: 1; }
-    51%, 100% { opacity: 0; }
-  }
-
+  @keyframes caretBlink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
   .devFooter .dotGreen {
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: #00ff41;
-    box-shadow: 0 0 8px rgba(0, 255, 65, 1);
-    animation: dotPulse 1.6s ease-in-out infinite;
-    flex-shrink: 0;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #00ff41; box-shadow: 0 0 8px rgba(0, 255, 65, 1);
+    animation: dotPulse 1.8s ease-in-out infinite; flex-shrink: 0;
   }
+  @keyframes dotPulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.5); } }
 
-  @keyframes dotPulse {
-    0%, 100% { opacity: 0.5; transform: scale(1); }
-    50%      { opacity: 1;   transform: scale(1.5); }
-  }
-
-  /* ==========================================================
-     💕 عداد "مع بعض من 3 أبريل 2026"
-     ========================================================== */
   .sinceCounter {
-    position: fixed;
-    top: calc(14px + env(safe-area-inset-top, 0px));
-    right: calc(14px + env(safe-area-inset-right, 0px));
-    z-index: 55;
-    display: none;
-    padding: 2px;
-    border-radius: 50px;
-    background: linear-gradient(135deg,
-      #ff6ec4 0%, #c44dff 20%, #7f9eff 40%,
-      #6ee7ff 60%, #c44dff 80%, #ff6ec4 100%);
-    background-size: 400% 400%;
-    animation:
-      sinceIridescent 7s linear infinite,
-      sincePulse 2.4s ease-in-out infinite;
-    will-change: background-position, box-shadow;
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px));
+    z-index: 55; display: none; padding: 2px; border-radius: 50px;
+    background: linear-gradient(135deg, #ff6ec4 0%, #c44dff 50%, #ff6ec4 100%);
+    background-size: 200% 200%;
+    animation: sinceIridescent 9s linear infinite;
     pointer-events: none;
-    box-shadow:
-      0 0 10px rgba(196,77,255,0.30),
-      0 0 20px rgba(255,110,196,0.15);
+    box-shadow: 0 0 10px rgba(196,77,255,0.30);
   }
-
   .sinceCounter.show { display: inline-flex; }
-
-  @keyframes sinceIridescent {
-    0%   { background-position: 0% 50%; }
-    100% { background-position: 400% 50%; }
-  }
-
-  @keyframes sincePulse {
-    0%, 100% {
-      box-shadow:
-        0 0 10px rgba(196,77,255,0.30),
-        0 0 20px rgba(255,110,196,0.15);
-    }
-    50% {
-      box-shadow:
-        0 0 20px rgba(196,77,255,0.60),
-        0 0 38px rgba(255,110,196,0.35);
-    }
-  }
-
+  @keyframes sinceIridescent { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
   .sinceInner {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 14px 7px 12px;
-    border-radius: 48px;
+    position: relative; display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 14px 7px 12px; border-radius: 48px;
     background: linear-gradient(160deg, #1a0525 0%, #2a0722 55%, #2a1030 100%);
-    overflow: hidden;
-    font-family: 'Cairo', sans-serif;
-    font-weight: 800;
-    font-size: 12px;
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-    white-space: nowrap;
+    overflow: hidden; font-family: 'Cairo', sans-serif;
+    font-weight: 800; font-size: 12px; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45); white-space: nowrap;
   }
-
-  .sinceInner::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -60%;
-    width: 40%; height: 100%;
-    background: linear-gradient(100deg,
-      transparent 0%, rgba(255,255,255,0.10) 50%, transparent 100%);
-    animation: sinceShine 4.5s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  @keyframes sinceShine {
-    0%   { left: -60%; }
-    55%  { left: 120%; }
-    100% { left: 120%; }
-  }
-
   .sinceHeart {
-    font-size: 15px;
-    display: inline-block;
-    animation: sinceHeartBeat 1.2s ease-in-out infinite;
-    filter: drop-shadow(0 0 4px rgba(255,110,196,0.6));
-    position: relative;
-    z-index: 1;
+    font-size: 15px; display: inline-block;
+    animation: sinceHeartBeat 1.4s ease-in-out infinite;
   }
-
-  @keyframes sinceHeartBeat {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.3); }
-  }
-
-  .sinceText {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    position: relative;
-    z-index: 1;
-  }
-
+  @keyframes sinceHeartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+  .sinceText { display: inline-flex; align-items: center; gap: 4px; }
   .sinceText strong {
-    font-size: 15px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+    font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #ffffff 0%, #ffd6ec 60%, #ff6ec4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 4px rgba(255,110,196,0.4));
-    letter-spacing: 0.3px;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
+  .sinceLabel { font-size: 12px; color: rgba(255,255,255,0.88); font-weight: 700; }
+  .sinceDot { opacity: 0.6; font-size: 10px; margin: 0 2px; }
+  .sinceClock { font-size: 11px; color: #ffd6ec; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-  .sinceLabel {
-    font-size: 12px;
-    color: rgba(255,255,255,0.88);
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
-
-  .sinceDot {
-    opacity: 0.6;
-    font-size: 10px;
-    margin: 0 2px;
-  }
-
-  .sinceClock {
-    font-size: 11px;
-    color: #ffd6ec;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
-    letter-spacing: 0.3px;
-  }
-
-  /* ==========================================================
-     🎂 لافتة عدّاد عيد الميلاد
-     ========================================================== */
   .topBanner {
-    position: fixed;
-    top: calc(14px + env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-    width: calc(100% - 28px);
-    max-width: 400px;
-    padding: 2.5px;
-    border-radius: 22px;
-    background: linear-gradient(
-      135deg,
-      #ff4d8d 0%, #ff6ec4 20%, #ffb3d9 40%,
-      #c44dff 60%, #ff6ec4 80%, #ff4d8d 100%
-    );
-    background-size: 300% 300%;
-    box-shadow:
-      0 0 22px rgba(255,110,196,0.55),
-      0 10px 28px rgba(255,77,141,0.30);
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+    z-index: 50; width: calc(100% - 28px); max-width: 400px;
+    padding: 2.5px; border-radius: 22px;
+    background: linear-gradient(135deg, #ff4d8d 0%, #ff6ec4 50%, #c44dff 100%);
+    background-size: 200% 200%;
+    box-shadow: 0 0 22px rgba(255,110,196,0.55), 0 10px 28px rgba(255,77,141,0.30);
     display: none;
-    animation:
-      bannerGradient 5s ease infinite,
-      bannerPulse 2.4s ease-in-out infinite;
-    will-change: transform, box-shadow, background-position;
+    animation: bannerGradient 9s ease infinite;
   }
-
   .topBanner.show { display: block; }
-
-  @keyframes bannerGradient {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
-  }
-
-  @keyframes bannerPulse {
-    0%, 100% {
-      transform: translateX(-50%) translateY(0) scale(1);
-      box-shadow:
-        0 0 20px rgba(255,110,196,0.50),
-        0 8px 24px rgba(255,77,141,0.25);
-    }
-    50% {
-      transform: translateX(-50%) translateY(-3px) scale(1.025);
-      box-shadow:
-        0 0 34px rgba(255,110,196,0.85),
-        0 14px 34px rgba(255,77,141,0.45);
-    }
-  }
-
+  @keyframes bannerGradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
   .bannerInner {
     background: linear-gradient(160deg, #1a0525 0%, #2a0722 55%, #3d0a30 100%);
-    border-radius: 19.5px;
-    padding: 10px 12px 9px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    position: relative;
-    overflow: hidden;
+    border-radius: 19.5px; padding: 10px 12px 9px;
+    display: flex; flex-direction: column; gap: 6px;
+    position: relative; overflow: hidden;
   }
-
-  .bannerInner::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -60%;
-    width: 40%; height: 100%;
-    background: linear-gradient(100deg,
-      transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
-    animation: bannerShine 4.5s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  @keyframes bannerShine {
-    0%   { left: -60%; }
-    55%  { left: 120%; }
-    100% { left: 120%; }
-  }
-
-  .bannerTitle {
-    font-size: 12px;
-    font-weight: 800;
-    color: #ffd6ec;
-    text-align: center;
-    letter-spacing: 0.5px;
-    text-shadow: 0 0 10px rgba(255,110,196,0.7);
-    position: relative;
-    z-index: 1;
-  }
-
-  .bannerCountdown {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 2px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .bannerUnit {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 44px;
-  }
-
+  .bannerTitle { font-size: 12px; font-weight: 800; color: #ffd6ec; text-align: center; letter-spacing: 0.5px; }
+  .bannerCountdown { display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+  .bannerUnit { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
   .bannerNum {
-    font-size: 16px;
-    font-weight: 900;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+    font-size: 16px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #ffffff 0%, #ffb3d9 70%, #ff6ec4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 6px rgba(255,110,196,0.5));
-    letter-spacing: 0.5px;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
+  .bannerLbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.6); margin-top: 3px; }
+  .bannerSep { color: rgba(255,110,196,0.7); font-size: 12px; margin-bottom: 12px; font-weight: 900; }
 
-  .bannerLbl {
-    font-size: 9px;
-    font-weight: 700;
-    color: rgba(255,255,255,0.6);
-    margin-top: 3px;
-    letter-spacing: 0.3px;
-  }
-
-  .bannerSep {
-    color: rgba(255,110,196,0.7);
-    font-size: 12px;
-    margin-bottom: 12px;
-    font-weight: 900;
-  }
-
-  /* ===== الشاشات ===== */
   .screen {
-    position: fixed; inset: 0;
-    display: none; opacity: 0;
-    transform: scale(0.96);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-    z-index: 10;
-    padding: 22px 16px;
+    position: fixed; inset: 0; display: none; opacity: 0; transform: scale(0.96);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    z-index: 10; padding: 22px 16px;
     align-items: center; justify-content: center; flex-direction: column;
   }
+  #lockScreen { padding-top: calc(60px + env(safe-area-inset-top, 0px)); padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #kissScreen { padding-top: calc(120px + env(safe-area-inset-top, 0px)); padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #mainScreen { overflow-y: auto; justify-content: flex-start; padding: 28px 16px calc(70px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
 
-  #lockScreen {
-    padding-top: calc(60px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #kissScreen {
-    padding-top: calc(120px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #mainScreen {
-    overflow-y: auto; justify-content: flex-start;
-    padding: 28px 16px calc(70px + env(safe-area-inset-bottom, 0px));
-    -webkit-overflow-scrolling: touch;
-  }
-
-  /* ===== الكارت ===== */
   .card {
-    position: relative;
-    width: 100%; max-width: 440px;
-    background: rgba(255,255,255,0.07);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 26px;
-    padding: 34px 22px;
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(255,60,130,0.22),
-                inset 0 1px 0 rgba(255,255,255,0.16);
-    transform: translateZ(0);
+    position: relative; width: 100%; max-width: 440px;
+    /* ⚡ بدل backdrop-filter (البطئ) — خلفية معتمة ثابتة أسرع بكتير */
+    background: rgba(35, 8, 30, 0.92);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 26px; padding: 34px 22px; text-align: center;
+    box-shadow: 0 20px 50px rgba(255,60,130,0.22), inset 0 1px 0 rgba(255,255,255,0.10);
+    contain: layout style paint;
   }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .card { background: rgba(42,7,34,0.9); }
+  /* على الديسكتوب نسمح بـ blur خفيف لأنه مش بيأثر */
+  @media (min-width: 768px) {
+    .card {
+      background: rgba(42, 7, 34, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
   }
-
-  .lock-icon {
-    font-size: 48px; margin-bottom: 8px;
-    display: inline-block;
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.1); }
-  }
-
+  .lock-icon { font-size: 48px; margin-bottom: 8px; display: inline-block; animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
   .card h1 {
     font-size: 22px; font-weight: 900; margin-bottom: 8px;
     background: linear-gradient(45deg, #ff6ec4, #ffd1dc, #ff4d8d);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-
-  .sub {
-    font-size: 14px; color: rgba(255,255,255,0.72);
-    margin-bottom: 20px; line-height: 1.8;
-  }
-
+  .sub { font-size: 14px; color: rgba(255,255,255,0.72); margin-bottom: 20px; line-height: 1.8; }
   .sub .hint {
-    display: inline-block;
-    margin-top: 8px; padding: 4px 14px;
+    display: inline-block; margin-top: 8px; padding: 4px 14px;
     background: rgba(255,110,196,0.18);
     border: 1px solid rgba(255,110,196,0.4);
     border-radius: 30px;
-    color: #ffd6ec; font-weight: 700; letter-spacing: 1px;
-    font-size: 13px;
+    color: #ffd6ec; font-weight: 700; letter-spacing: 1px; font-size: 13px;
   }
-
   input {
-    width: 100%; padding: 15px 18px;
-    border-radius: 50px;
+    width: 100%; padding: 15px 18px; border-radius: 50px;
     border: 2px solid rgba(255,255,255,0.25);
     background: rgba(255,255,255,0.08); color: #fff;
-    font-size: 18px; font-weight: 700;
-    text-align: center; letter-spacing: 2px;
+    font-size: 18px; font-weight: 700; text-align: center; letter-spacing: 2px;
     outline: none; font-family: 'Cairo', sans-serif;
-    transition: border-color 0.25s ease;
-    -webkit-appearance: none;
+    transition: border-color 0.25s ease; -webkit-appearance: none;
   }
-
-  input::placeholder {
-    color: rgba(255,255,255,0.42);
-    letter-spacing: 1px; font-weight: 400; font-size: 14px;
-  }
-
+  input::placeholder { color: rgba(255,255,255,0.42); letter-spacing: 1px; font-weight: 400; font-size: 14px; }
   input:focus { border-color: #ff6ec4; }
-
   .btn-primary {
     width: 100%; padding: 15px; margin-top: 14px;
     border: none; border-radius: 50px;
     background: linear-gradient(45deg, #ff4d8d, #ff6ec4, #c44dff);
     background-size: 200% 200%; color: #fff;
-    font-size: 17px; font-weight: 700;
-    font-family: 'Cairo', sans-serif; cursor: pointer;
+    font-size: 17px; font-weight: 700; font-family: 'Cairo', sans-serif; cursor: pointer;
     touch-action: manipulation; -webkit-appearance: none;
     transition: transform 0.15s ease, background-position 0.5s ease;
   }
-
   .btn-primary:hover { background-position: 100% 50%; }
   .btn-primary:active { transform: scale(0.97); }
-
-  .error-msg {
-    color: #ff9bbd; font-size: 13px; font-weight: 700;
-    margin-top: 12px; min-height: 18px;
-    opacity: 0; transition: opacity 0.25s ease;
-  }
-
+  .error-msg { color: #ff9bbd; font-size: 13px; font-weight: 700; margin-top: 12px; min-height: 18px; opacity: 0; transition: opacity 0.25s ease; }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-9px); }
-    40% { transform: translateX(9px); }
-    60% { transform: translateX(-5px); }
-    80% { transform: translateX(5px); }
+    20% { transform: translateX(-9px); } 40% { transform: translateX(9px); }
+    60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
   }
   .shake { animation: shake 0.4s ease; }
-
-  .kiss-emoji {
-    font-size: 56px; margin-bottom: 12px;
-    display: inline-block;
-    animation: kissWiggle 2s ease-in-out infinite;
-  }
-
-  @keyframes kissWiggle {
-    0%, 100% { transform: rotate(-8deg) scale(1); }
-    50%      { transform: rotate(8deg) scale(1.1); }
-  }
-
-  #kissBurst {
-    position: fixed; inset: 0;
-    pointer-events: none; z-index: 100;
-    display: none; overflow: hidden;
-  }
+  .kiss-emoji { font-size: 56px; margin-bottom: 12px; display: inline-block; animation: kissWiggle 2.4s ease-in-out infinite; }
+  @keyframes kissWiggle { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(8deg) scale(1.08); } }
+  #kissBurst { position: fixed; inset: 0; pointer-events: none; z-index: 100; display: none; overflow: hidden; contain: strict; }
   #kissBurst.active { display: block; }
-
   .kiss-flash {
     position: absolute; inset: 0;
-    background: radial-gradient(circle at center,
-                rgba(255,110,196,0.95) 0%,
-                rgba(255,77,141,0.55) 30%,
-                rgba(196,77,255,0.25) 55%,
-                transparent 80%);
-    opacity: 0;
-    animation: kissFlash 1s ease-out forwards;
+    background: radial-gradient(circle at center, rgba(255,110,196,0.95) 0%, rgba(255,77,141,0.55) 30%, rgba(196,77,255,0.25) 55%, transparent 80%);
+    opacity: 0; animation: kissFlash 1s ease-out forwards;
   }
-
-  @keyframes kissFlash {
-    0%   { opacity: 0; }
-    15%  { opacity: 1; }
-    100% { opacity: 0; }
-  }
-
+  @keyframes kissFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
   .kiss-ring {
     position: absolute; top: 50%; left: 50%;
-    width: 60px; height: 60px;
-    border-radius: 50%;
-    border: 4px solid #ff6ec4;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 40px rgba(255,110,196,0.9),
-                inset 0 0 30px rgba(255,110,196,0.5);
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 4px solid #ff6ec4; transform: translate(-50%, -50%);
+    box-shadow: 0 0 40px rgba(255,110,196,0.9), inset 0 0 30px rgba(255,110,196,0.5);
     animation: kissRing 1.6s cubic-bezier(0.15, 0.6, 0.35, 1) forwards;
   }
-
-  @keyframes kissRing {
-    0%   { width: 40px;  height: 40px;  opacity: 1; border-width: 8px; }
-    100% { width: 130vmax; height: 130vmax; opacity: 0; border-width: 1px; }
-  }
-
+  @keyframes kissRing { 0% { width: 40px; height: 40px; opacity: 1; border-width: 8px; } 100% { width: 130vmax; height: 130vmax; opacity: 0; border-width: 1px; } }
   .kiss-text-big {
     position: absolute; top: 50%; left: 50%;
-    font-size: clamp(52px, 13vw, 110px);
-    font-weight: 900; color: #fff;
-    text-shadow:
-      0 0 10px #ff6ec4,
-      0 0 25px #ff4d8d,
-      0 0 55px #ff4d8d,
-      0 0 95px #c44dff,
-      0 0 150px #c44dff;
-    white-space: nowrap; letter-spacing: 2px;
-    z-index: 5; opacity: 0;
+    font-size: clamp(52px, 13vw, 110px); font-weight: 900; color: #fff;
+    text-shadow: 0 0 10px #ff6ec4, 0 0 25px #ff4d8d, 0 0 55px #ff4d8d, 0 0 95px #c44dff;
+    white-space: nowrap; letter-spacing: 2px; z-index: 5; opacity: 0;
     animation: kissTextPop 2.3s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
     will-change: transform, opacity;
   }
-
   @keyframes kissTextPop {
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-15deg); }
-    25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.35) rotate(6deg); }
-    45%  { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-    70%  { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(0deg); }
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-15deg); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.35) rotate(6deg); }
+    45% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(0deg); }
     100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(0deg); }
   }
-
-  .eyes {
-    font-size: 22px; font-weight: 900; color: #ffd6ec;
-    text-shadow: 0 0 18px rgba(255,110,196,0.8);
-    margin-bottom: 18px;
-    animation: pulse 2s ease-in-out infinite;
-  }
-
+  .eyes { font-size: 22px; font-weight: 900; color: #ffd6ec; text-shadow: 0 0 18px rgba(255,110,196,0.8); margin-bottom: 18px; animation: pulse 2.4s ease-in-out infinite; }
   #countNum {
     font-size: 130px; font-weight: 900; line-height: 1;
     background: linear-gradient(45deg, #ff6ec4, #ffd1dc, #ff4d8d);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin: 10px 0; will-change: transform, opacity;
+    margin: 10px 0;
   }
-
-  @keyframes pop {
-    0%   { transform: scale(0.3); opacity: 0; }
-    55%  { transform: scale(1.15); opacity: 1; }
-    100% { transform: scale(1);   opacity: 1; }
-  }
+  @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
   #countNum.pop { animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
 
   .main-card { max-width: 580px; margin: auto 0; padding: 36px 24px 28px; }
-
   .date-badge {
-    display: inline-block; padding: 7px 22px;
-    border-radius: 50px;
+    display: inline-block; padding: 7px 22px; border-radius: 50px;
     background: linear-gradient(45deg, #ff4d8d, #ff6ec4);
     font-weight: 700; font-size: 15px; letter-spacing: 2px;
     box-shadow: 0 8px 22px rgba(255,77,141,0.5);
     margin-bottom: 16px;
-    animation: pulse 2.5s ease-in-out infinite;
   }
-
   .main-card h1 { font-size: 30px; margin-bottom: 22px; }
-
   .typed-letter {
-    font-family: 'Amiri', serif;
-    font-size: 19px; line-height: 2.1;
+    font-family: 'Amiri', serif; font-size: 19px; line-height: 2.1;
     color: #ffe9f4; text-align: center;
     white-space: pre-wrap; min-height: 120px;
     word-wrap: break-word; overflow-wrap: break-word;
+    contain: layout style;
   }
-
-  .typed-letter::after {
-    content: '|'; color: #ff6ec4; font-weight: 300;
-    animation: blink 1s step-end infinite; margin-right: 2px;
-  }
+  .typed-letter::after { content: '|'; color: #ff6ec4; font-weight: 300; animation: blink 1s step-end infinite; margin-right: 2px; }
   .typed-letter.done::after { display: none; }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0; }
-  }
-
-  .hearts-row {
-    margin-top: 22px; font-size: 26px; letter-spacing: 6px;
-    opacity: 0; transition: opacity 0.8s ease;
-    animation: pulse 2s ease-in-out infinite;
-  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  .hearts-row { margin-top: 22px; font-size: 26px; letter-spacing: 6px; opacity: 0; transition: opacity 0.8s ease; }
   .hearts-row.show { opacity: 1; }
 
   .kissReplyBtn {
-    display: none;
-    margin: 26px auto 8px;
-    padding: 14px 34px;
-    border: none;
-    border-radius: 50px;
-    position: relative;
-    font-family: 'Cairo', sans-serif;
-    font-size: 17px;
-    font-weight: 800;
-    color: #ffd6ec;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-appearance: none;
-    background: linear-gradient(135deg,
-      rgba(255,110,196,0.18),
-      rgba(196,77,255,0.12),
-      rgba(255,77,141,0.18));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    display: none; margin: 26px auto 8px; padding: 14px 34px;
+    border: none; border-radius: 50px; position: relative;
+    font-family: 'Cairo', sans-serif; font-size: 17px; font-weight: 800;
+    color: #ffd6ec; letter-spacing: 0.5px; cursor: pointer;
+    touch-action: manipulation; -webkit-appearance: none;
+    background: linear-gradient(135deg, rgba(255,110,196,0.25), rgba(196,77,255,0.18), rgba(255,77,141,0.25));
     text-shadow: 0 0 10px rgba(255,110,196,0.6);
-    overflow: hidden;
-    transition: transform 0.2s ease;
-    will-change: transform;
+    overflow: hidden; transition: transform 0.2s ease;
+    box-shadow: 0 0 16px rgba(255,110,196,0.4);
   }
-
   .kissReplyBtn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50px;
-    padding: 2px;
-    background: linear-gradient(135deg,
-      #ff6ec4 0%, #c44dff 35%, #ff4d8d 70%, #ff6ec4 100%);
+    content: ''; position: absolute; inset: 0; border-radius: 50px; padding: 2px;
+    background: linear-gradient(135deg, #ff6ec4 0%, #c44dff 35%, #ff4d8d 70%, #ff6ec4 100%);
     background-size: 220% 220%;
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-            mask-composite: exclude;
-    animation: replyBorder 3.5s linear infinite;
-    pointer-events: none;
-    z-index: 1;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: replyBorder 4s linear infinite; pointer-events: none; z-index: 1;
   }
-
-  .kissReplyBtn::after {
-    content: '';
-    position: absolute;
-    top: 0; left: -60%;
-    width: 45%; height: 100%;
-    background: linear-gradient(100deg,
-      transparent 0%,
-      rgba(255,255,255,0.22) 50%,
-      transparent 100%);
-    animation: replyShine 4s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 2;
-  }
-
   .kissReplyBtn.show {
     display: inline-block;
-    animation:
-      replyPulse 2s ease-in-out infinite,
-      replyPop 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation: replyPop 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
-
   .kissReplyBtn span { position: relative; z-index: 3; }
-
-  @keyframes replyBorder {
-    0%   { background-position: 0% 50%; }
-    100% { background-position: 200% 50%; }
-  }
-
-  @keyframes replyShine {
-    0%   { left: -60%; }
-    55%  { left: 130%; }
-    100% { left: 130%; }
-  }
-
-  @keyframes replyPulse {
-    0%, 100% {
-      box-shadow:
-        0 0 16px rgba(255,110,196,0.30),
-        inset 0 0 14px rgba(255,110,196,0.10);
-    }
-    50% {
-      box-shadow:
-        0 0 30px rgba(255,110,196,0.65),
-        inset 0 0 22px rgba(196,77,255,0.20);
-    }
-  }
-
+  @keyframes replyBorder { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
   @keyframes replyPop {
-    0%   { opacity: 0; transform: scale(0.55) translateY(12px); }
-    60%  { opacity: 1; transform: scale(1.08) translateY(-2px); }
+    0% { opacity: 0; transform: scale(0.55) translateY(12px); }
+    60% { opacity: 1; transform: scale(1.08) translateY(-2px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
-
   .kissReplyBtn:hover { transform: scale(1.05); }
   .kissReplyBtn:active { transform: scale(0.95); }
 
-  /* ===== موبايل ===== */
   @media (max-width: 480px) {
     .card { padding: 28px 18px; border-radius: 22px; }
     .card h1 { font-size: 20px; }
@@ -806,58 +325,49 @@
     #countNum { font-size: 100px; }
     .eyes { font-size: 20px; }
     .kiss-emoji { font-size: 52px; }
-    .card {
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      background: rgba(42,7,34,0.55);
-    }
     .bannerNum { font-size: 15px; }
     .bannerUnit { min-width: 40px; }
     .bannerLbl { font-size: 8.5px; }
     .bannerTitle { font-size: 11px; }
-
     .sinceInner { padding: 6px 11px 6px 10px; gap: 6px; font-size: 11px; }
     .sinceHeart { font-size: 13px; }
     .sinceText strong { font-size: 14px; }
     .sinceLabel { font-size: 11px; }
     .sinceClock { font-size: 10px; }
-
     .kissReplyBtn { font-size: 15.5px; padding: 13px 28px; }
-
-    /* الفوتر على الموبايل */
-    .devFooter {
-      font-size: 9.5px;
-      padding: 4px 9px;
-      gap: 5px;
-      letter-spacing: 0.6px;
-    }
+    .devFooter { font-size: 9.5px; padding: 4px 9px; gap: 5px; letter-spacing: 0.6px; }
     .devFooter .devPrefix { font-size: 9px; }
     .devFooter .devName { letter-spacing: 0.8px; }
     .devFooter .caret { width: 6px; height: 10px; }
   }
-
   @media (max-height: 500px) {
     .sinceInner { padding: 5px 10px; gap: 5px; font-size: 10px; }
     .sinceHeart { font-size: 12px; }
     .sinceText strong { font-size: 13px; }
     .sinceLabel { font-size: 10px; }
     .sinceClock { font-size: 9px; }
-
     .devFooter { font-size: 9px; padding: 3px 8px; }
   }
-
   #mainScreen::-webkit-scrollbar { width: 6px; }
-  #mainScreen::-webkit-scrollbar-thumb {
-    background: rgba(255,110,196,0.4); border-radius: 10px;
+  #mainScreen::-webkit-scrollbar-thumb { background: rgba(255,110,196,0.4); border-radius: 10px; }
+  #lockScreen::-webkit-scrollbar, #kissScreen::-webkit-scrollbar { width: 0; }
+
+  /* توفير طاقة — إيقاف الأنيميشن لما التاب يتقفل */
+  body.paused *, body.paused *::before, body.paused *::after {
+    animation-play-state: paused !important;
+    transition: none !important;
   }
-  #lockScreen::-webkit-scrollbar,
-  #kissScreen::-webkit-scrollbar { width: 0; }
 </style>
 </head>
 <body>
 
-  <div id="fallingLayer"></div>
+  <audio id="bgMusic" src="https://files.catbox.moe/pajjs0.mp3" loop preload="none"></audio>
 
-  <!-- ⭐ الفوتر الثابت (جنب من تحت يسار) — هاكر جرين -->
+  <button class="musicToggle" id="musicToggle" aria-label="تشغيل/إيقاف الموسيقى" type="button">🎵</button>
+
+  <!-- 🎨 Canvas للعناصر المتساقطة (أسرع بكتير من DOM) -->
+  <canvas id="fallingCanvas" aria-hidden="true"></canvas>
+
   <footer class="devFooter" aria-label="Developer">
     <span class="dotGreen"></span>
     <span>
@@ -867,7 +377,6 @@
     <span class="caret"></span>
   </footer>
 
-  <!-- 💕 عداد "مع بعض" -->
   <div class="sinceCounter show" id="sinceCounter">
     <div class="sinceInner">
       <span class="sinceHeart">💕</span>
@@ -880,35 +389,21 @@
     </div>
   </div>
 
-  <!-- 🎂 لافتة عيد الميلاد -->
   <div class="topBanner" id="topBanner" role="status" aria-live="polite">
     <div class="bannerInner">
       <div class="bannerTitle">✨ عيد ميلادك ✨</div>
       <div class="bannerCountdown">
-        <div class="bannerUnit">
-          <span class="bannerNum" id="bDays">--</span>
-          <span class="bannerLbl">يوم</span>
-        </div>
+        <div class="bannerUnit"><span class="bannerNum" id="bDays">--</span><span class="bannerLbl">يوم</span></div>
         <span class="bannerSep">•</span>
-        <div class="bannerUnit">
-          <span class="bannerNum" id="bHours">--</span>
-          <span class="bannerLbl">ساعة</span>
-        </div>
+        <div class="bannerUnit"><span class="bannerNum" id="bHours">--</span><span class="bannerLbl">ساعة</span></div>
         <span class="bannerSep">•</span>
-        <div class="bannerUnit">
-          <span class="bannerNum" id="bMins">--</span>
-          <span class="bannerLbl">دقيقة</span>
-        </div>
+        <div class="bannerUnit"><span class="bannerNum" id="bMins">--</span><span class="bannerLbl">دقيقة</span></div>
         <span class="bannerSep">•</span>
-        <div class="bannerUnit">
-          <span class="bannerNum" id="bSecs">--</span>
-          <span class="bannerLbl">ثانية</span>
-        </div>
+        <div class="bannerUnit"><span class="bannerNum" id="bSecs">--</span><span class="bannerLbl">ثانية</span></div>
       </div>
     </div>
   </div>
 
-  <!-- ===== 1) الباسوورد ===== -->
   <div class="screen" id="lockScreen" style="display:flex; opacity:1; transform:scale(1);">
     <div class="card" id="lockCard">
       <div class="lock-icon">🔐</div>
@@ -922,16 +417,11 @@
     </div>
   </div>
 
-  <!-- ===== 2) البوسة ===== -->
   <div class="screen" id="kissScreen">
     <div class="card" id="kissCard">
       <div class="kiss-emoji">🙃</div>
       <h1>🌚عايززز بوثهه كبييره🌚</h1>
-      <p class="sub">
-        بوسه هنا وهنا وهنا 😌💋
-        <br>
-        <span class="hint">اممممححح</span>
-      </p>
+      <p class="sub">بوسه هنا وهنا وهنا 😌💋<br><span class="hint">اممممححح</span></p>
       <input type="text" id="kissInput" placeholder="اكتبي البوسة هنا..."
              autocomplete="off" autocapitalize="off" autocorrect="off"
              spellcheck="false" inputmode="text">
@@ -940,21 +430,18 @@
     </div>
   </div>
 
-  <!-- ===== 3) العد التنازلي ===== -->
   <div class="screen" id="countdownScreen">
     <p class="eyes">غمضي عينيك 👀✨</p>
     <div id="countNum">5</div>
     <p class="sub">غمضي عينك بقولككك🙂🔪 💫</p>
   </div>
 
-  <!-- ===== 4) الشاشة الرئيسية ===== -->
   <div class="screen" id="mainScreen">
     <div class="card main-card">
       <div class="date-badge"> ĞęñÖô✨💖</div>
       <h1>𝐺𝑜𝐺𝑜</h1>
       <div class="typed-letter" id="typedLetter"></div>
       <div class="hearts-row" id="heartsRow">🌹🦋💖🦋🌹</div>
-
       <button class="kissReplyBtn" id="kissReplyBtn" aria-label="بصي كده">
         <span>بصي كده 🙈</span>
       </button>
@@ -966,16 +453,13 @@
 <script>
   'use strict';
 
-  /* ================== إعدادات ================== */
   const PASSWORD = "GOGO";
-  const NAMES    = ["𝐺𝑂𝐺𝑂", "𝐺𝐸𝑁𝑂𝑂", "𝐺𝐴𝑁𝐴𝑇", "𝑍𝐼𝐴𝐷"];
-  const EMOJIS   = ["🌹", "🦋", "🌸", "💖", "🌷", "💕", "🌹", "💗", "🌺", "❤️"];
-
+  const NAMES    = ["𝐺𝐸𝑁𝑂𝑂", "𝐺𝐴𝑁𝐴𝑇", "𝑍𝐼𝐴𝐷"];
+  const EMOJIS   = ["🌹", "🦋", "💖", "💕", "🌹", "💗", "❤️"];
   const BIRTHDAY_TS = new Date(2027, 0, 2, 0, 0, 0, 0).getTime();
   const SINCE_TS    = new Date(2026, 3, 3, 0, 0, 0, 0).getTime();
-
   const WA_PHONE = "201505146366";
-  const WA_MSG   = "طز فيكي ي جنااااااات🌚♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥💕🌎";
+  const WA_MSG   = "مش طز فيكي ي جنااااات😂♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥♥🌎🌚💋";
 
   const letterText = `انتي مش حبيبتي النهارده وبس… انتي حبيبتي كل يوم، وكل وقت.
 وكل يوم بيعدي بتأكديلي إني اخترت صح، وقد إيه وجودك فارقلي في حياتي.
@@ -986,7 +470,6 @@
 وحقك عليا لو زعلتك أو دايقتك في يوم يا عيوني… وربنا يخليكي عليا وما يحرمني منك أبدًا يا جنات ♥️
 كل سنة وانتي حبيبتي… 12 / 12 💖`;
 
-  /* ================== العناصر ================== */
   const lockScreen      = document.getElementById("lockScreen");
   const kissScreen      = document.getElementById("kissScreen");
   const countdownScreen = document.getElementById("countdownScreen");
@@ -1001,33 +484,240 @@
   const kissError       = document.getElementById("kissError");
   const kissBurst       = document.getElementById("kissBurst");
   const countNum        = document.getElementById("countNum");
-  const fallingLayer    = document.getElementById("fallingLayer");
   const typedLetterEl   = document.getElementById("typedLetter");
   const heartsRow       = document.getElementById("heartsRow");
   const topBanner       = document.getElementById("topBanner");
   const sinceCounter    = document.getElementById("sinceCounter");
   const kissReplyBtn    = document.getElementById("kissReplyBtn");
+  const bgMusic         = document.getElementById("bgMusic");
+  const musicToggle     = document.getElementById("musicToggle");
 
   const sDays  = document.getElementById("sDays");
   const sClock = document.getElementById("sClock");
-
   const bDays  = document.getElementById("bDays");
   const bHours = document.getElementById("bHours");
   const bMins  = document.getElementById("bMins");
   const bSecs  = document.getElementById("bSecs");
 
-  /* ================== كشف الجهاز ================== */
-  const isMobile     = window.innerWidth < 600;
-  const isLowEnd     = (navigator.hardwareConcurrency || 4) <= 4;
-  const fallingCount = isMobile
-      ? (isLowEnd ? 14 : 22)
-      : (isLowEnd ? 26 : 38);
+  const isMobile = window.innerWidth < 600;
 
-  /* ================== أدوات ================== */
   const pad2 = n => n < 10 ? "0" + n : "" + n;
   const pad3 = n => n < 10 ? "00" + n : n < 100 ? "0" + n : "" + n;
 
-  /* ================== العدّادات ================== */
+  /* ==========================================================
+     🎵 الموسيقى
+     ========================================================== */
+  let musicUserMuted = false;
+  let audioUnlocked  = false;
+
+  function updateMusicUI(isPlaying) {
+    musicToggle.classList.add("show");
+    if (isPlaying) {
+      musicToggle.classList.add("playing");
+      musicToggle.textContent = "G";
+      musicToggle.setAttribute("aria-pressed", "true");
+    } else {
+      musicToggle.classList.remove("playing");
+      musicToggle.textContent = "Z";
+      musicToggle.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    try {
+      bgMusic.volume = 0;
+      bgMusic.currentTime = 0;
+      const p = bgMusic.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          bgMusic.pause();
+          bgMusic.currentTime = 0;
+          bgMusic.volume = 1;
+          audioUnlocked = true;
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function startMusicFull() {
+    if (musicUserMuted) return;
+    try {
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 1;
+      const p = bgMusic.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => updateMusicUI(true)).catch(() => {
+          musicToggle.classList.add("show");
+          updateMusicUI(false);
+        });
+      } else {
+        updateMusicUI(true);
+      }
+    } catch (e) {
+      musicToggle.classList.add("show");
+    }
+  }
+
+  musicToggle.addEventListener("click", () => {
+    if (bgMusic.paused) {
+      musicUserMuted = false;
+      bgMusic.volume = 1;
+      bgMusic.play().then(() => updateMusicUI(true)).catch(() => {});
+    } else {
+      musicUserMuted = true;
+      bgMusic.pause();
+      updateMusicUI(false);
+    }
+  });
+
+  bgMusic.addEventListener("play",  () => updateMusicUI(true));
+  bgMusic.addEventListener("pause", () => { if (musicUserMuted) updateMusicUI(false); });
+
+  /* ==========================================================
+     🎨 Canvas المتساقطات (بدل DOM) — أسرع بكتير
+     ========================================================== */
+  (function canvasFalling() {
+    const canvas = document.getElementById("fallingCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
+    let W = 0, H = 0, dpr = 1;
+    let particles = [];
+    let lastTime = 0;
+    let paused = false;
+
+    // FPS monitor
+    let fps = 60, frameCount = 0, lastFpsCheck = 0;
+    let lowFpsStreak = 0;
+
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const isMobileScreen = window.innerWidth < 768;
+    const baseCount = isMobileScreen
+      ? (isLowEnd ? 10 : 16)
+      : (isLowEnd ? 20 : 28);
+
+    const EMOJI_FONT = `'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',system-ui,sans-serif`;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width  = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width  = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeParticle(startMid) {
+      const isName = Math.random() < 0.45;
+      const text = isName
+        ? NAMES[(Math.random() * NAMES.length) | 0]
+        : EMOJIS[(Math.random() * EMOJIS.length) | 0];
+      const size = isName
+        ? 14 + Math.random() * 13
+        : 18 + Math.random() * 24;
+
+      return {
+        text, isName, size,
+        x: Math.random() * W,
+        y: startMid ? Math.random() * H : -size - Math.random() * H * 0.3,
+        vy: 30 + Math.random() * 45,
+        vx: (Math.random() - 0.5) * 20,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 1.4,
+        alpha: 0.85 + Math.random() * 0.15
+      };
+    }
+
+    function spawn(n) {
+      particles = [];
+      for (let i = 0; i < n; i++) particles.push(makeParticle(i < n / 2));
+    }
+
+    function frame(ts) {
+      if (paused) {
+        lastTime = ts;
+        requestAnimationFrame(frame);
+        return;
+      }
+
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min((ts - lastTime) / 1000, 0.1);
+      lastTime = ts;
+
+      // FPS monitor
+      frameCount++;
+      if (ts - lastFpsCheck >= 1000) {
+        fps = frameCount;
+        frameCount = 0;
+        lastFpsCheck = ts;
+
+        // لو الأداء واطي لمدة 3 ثواني، قلل العناصر
+        if (fps < 30) {
+          lowFpsStreak++;
+          if (lowFpsStreak >= 3 && particles.length > 8) {
+            particles.length = Math.max(8, Math.floor(particles.length * 0.7));
+            lowFpsStreak = 0;
+          }
+        } else {
+          lowFpsStreak = 0;
+        }
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.y += p.vy * dt;
+        p.x += p.vx * dt;
+        p.rot += p.vr * dt;
+
+        if (p.y > H + p.size * 2) {
+          p.y = -p.size - Math.random() * 100;
+          p.x = Math.random() * W;
+        }
+        if (p.x < -p.size * 2) p.x = W + p.size;
+        else if (p.x > W + p.size * 2) p.x = -p.size;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha;
+
+        if (p.isName) {
+          ctx.font = `700 ${p.size}px 'Cairo', sans-serif`;
+          ctx.fillStyle = "#ffd6ec";
+        } else {
+          ctx.font = `${p.size}px ${EMOJI_FONT}`;
+          ctx.fillStyle = "#fff";
+        }
+        ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    spawn(baseCount);
+    window.addEventListener("resize", resize, { passive: true });
+
+    // إيقاف عند إخفاء التاب
+    document.addEventListener("visibilitychange", () => {
+      paused = document.hidden;
+      if (!paused) lastTime = 0;
+    });
+
+    requestAnimationFrame(frame);
+  })();
+
+  /* ==========================================================
+     ⏱️ العدّادات — محدثة كل ثانية
+     ========================================================== */
   let bannerPrev = { d: -1, h: -1, m: -1, s: -1 };
   let sincePrev  = { d: -1, t: "" };
 
@@ -1035,19 +725,16 @@
     const diff = BIRTHDAY_TS - Date.now();
     if (diff <= 0) {
       if (bannerPrev.d === 0) return;
-      bDays.textContent  = "00";
-      bHours.textContent = "00";
-      bMins.textContent  = "00";
-      bSecs.textContent  = "00";
+      bDays.textContent = "00"; bHours.textContent = "00";
+      bMins.textContent = "00"; bSecs.textContent  = "00";
       bannerPrev = { d: 0, h: 0, m: 0, s: 0 };
       return;
     }
-    const totalSec = Math.floor(diff / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-
+    const t = Math.floor(diff / 1000);
+    const d = Math.floor(t / 86400);
+    const h = Math.floor((t % 86400) / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = t % 60;
     if (d !== bannerPrev.d) { bDays.textContent  = pad3(d); bannerPrev.d = d; }
     if (h !== bannerPrev.h) { bHours.textContent = pad2(h); bannerPrev.h = h; }
     if (m !== bannerPrev.m) { bMins.textContent  = pad2(m); bannerPrev.m = m; }
@@ -1061,15 +748,14 @@
       if (sincePrev.t !== "00:00:00") { sClock.textContent = "00:00:00"; sincePrev.t = "00:00:00"; }
       return;
     }
-    const totalSec = Math.floor(diff / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const t = pad2(h) + ":" + pad2(m) + ":" + pad2(s);
-
+    const t = Math.floor(diff / 1000);
+    const d = Math.floor(t / 86400);
+    const h = Math.floor((t % 86400) / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = t % 60;
+    const ts = pad2(h) + ":" + pad2(m) + ":" + pad2(s);
     if (d !== sincePrev.d) { sDays.textContent = d; sincePrev.d = d; }
-    if (t !== sincePrev.t) { sClock.textContent = t; sincePrev.t = t; }
+    if (ts !== sincePrev.t) { sClock.textContent = ts; sincePrev.t = ts; }
   }
 
   function updateCounters() {
@@ -1077,46 +763,41 @@
     updateBirthday();
     updateSince();
   }
-
   updateCounters();
   setInterval(updateCounters, 1000);
 
-  /* ================== دوال الشاشات ================== */
+  /* ==========================================================
+     📱 الشاشات
+     ========================================================== */
   function showScreen(el) {
     el.style.display = "flex";
     void el.offsetHeight;
     el.style.opacity = "1";
     el.style.transform = "scale(1)";
-
-    if (el === lockScreen)  sinceCounter.classList.add("show");
-    else                    sinceCounter.classList.remove("show");
-
-    if (el === kissScreen)  topBanner.classList.add("show");
-    else                    topBanner.classList.remove("show");
+    if (el === lockScreen) sinceCounter.classList.add("show");
+    else                   sinceCounter.classList.remove("show");
+    if (el === kissScreen) topBanner.classList.add("show");
+    else                   topBanner.classList.remove("show");
   }
 
   function hideScreen(el) {
     el.style.opacity = "0";
     el.style.transform = "scale(1.06)";
-    setTimeout(() => { el.style.display = "none"; }, 650);
-
+    setTimeout(() => { el.style.display = "none"; }, 550);
     if (el === lockScreen) sinceCounter.classList.remove("show");
     if (el === kissScreen) topBanner.classList.remove("show");
   }
 
-  /* ================== 1) الباسوورد ================== */
+  /* ================== الباسوورد ================== */
   function tryUnlock() {
     const value = passInput.value.trim().toUpperCase();
-
     if (value === PASSWORD) {
       errorMsg.style.opacity = "0";
       hideScreen(lockScreen);
       setTimeout(() => {
         showScreen(kissScreen);
-        setTimeout(() => {
-          kissInput.focus({ preventScroll: true });
-        }, 500);
-      }, 650);
+        setTimeout(() => kissInput.focus({ preventScroll: true }), 500);
+      }, 550);
     } else {
       errorMsg.textContent = "الباس غلط لييي علشااان انتي لو مهتمه كنتي عرفتيه لوحدك😒😒😒";
       errorMsg.style.opacity = "1";
@@ -1127,31 +808,25 @@
       passInput.focus();
     }
   }
-
   unlockBtn.addEventListener("click", tryUnlock);
-  passInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") tryUnlock();
-  });
+  passInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
   passInput.addEventListener("input", () => {
     if (errorMsg.style.opacity !== "0") errorMsg.style.opacity = "0";
   });
 
-  /* ================== 2) البوسة ================== */
+  /* ================== البوسة ================== */
   let kissOpened = false;
 
   function isValidKiss(str) {
-    const normalized = str
-      .trim()
-      .replace(/\s+/g, "")
-      .replace(/[أإآٱ]/g, "ا")
-      .replace(/[\u064B-\u0652]/g, "");
-    return /^ا+م{3,}ح{2,}$/.test(normalized);
+    const n = str.trim().replace(/\s+/g, "").replace(/[أإآٱ]/g, "ا").replace(/[\u064B-\u0652]/g, "");
+    return /^ا+م{3,}ح{2,}$/.test(n);
   }
 
   function tryKiss() {
     if (kissOpened) return;
     if (isValidKiss(kissInput.value)) {
       kissError.style.opacity = "0";
+      unlockAudio();
       burstKiss();
     } else {
       kissError.textContent = "لا اش كداا😒😒 عايز بوسه حلوه من اللي بترشق😒💋";
@@ -1163,11 +838,8 @@
       kissInput.focus();
     }
   }
-
   kissBtn.addEventListener("click", tryKiss);
-  kissInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") tryKiss();
-  });
+  kissInput.addEventListener("keydown", e => { if (e.key === "Enter") tryKiss(); });
   kissInput.addEventListener("input", () => {
     if (kissError.style.opacity !== "0") kissError.style.opacity = "0";
   });
@@ -1176,30 +848,24 @@
   function burstKiss() {
     if (kissOpened) return;
     kissOpened = true;
-
     topBanner.classList.remove("show");
-
     kissBurst.classList.add("active");
     kissBurst.innerHTML = `
       <div class="kiss-flash"></div>
-      <div class="kiss-ring" style="animation-delay: 0s"></div>
-      <div class="kiss-ring" style="animation-delay: 0.18s"></div>
-      <div class="kiss-ring" style="animation-delay: 0.36s"></div>
+      <div class="kiss-ring" style="animation-delay:0s"></div>
+      <div class="kiss-ring" style="animation-delay:.18s"></div>
+      <div class="kiss-ring" style="animation-delay:.36s"></div>
       <div class="kiss-text-big">اممممححح 💋</div>
     `;
-
     const emojis = ["💋", "💕", "💖", "😘", "💗", "❤️", "💞", "💓", "💝", "🌹", "🌸"];
-    const total  = isMobile ? 24 : 40;
+    const total  = isMobile ? 22 : 36;
     const cx     = window.innerWidth / 2;
     const cy     = window.innerHeight / 2;
     const maxDist = Math.min(window.innerWidth, window.innerHeight) * 0.68;
-
     const frag = document.createDocumentFragment();
-
     for (let i = 0; i < total; i++) {
       const h = document.createElement("div");
-      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-
+      h.textContent = emojis[(Math.random() * emojis.length) | 0];
       const angle = (Math.PI * 2 * i / total) + (Math.random() - 0.5) * 0.6;
       const dist  = maxDist * (0.35 + Math.random() * 0.65);
       const dx    = Math.cos(angle) * dist;
@@ -1207,51 +873,37 @@
       const size  = 24 + Math.random() * 40;
       const rot   = (Math.random() - 0.5) * 900;
       const dur   = 1.3 + Math.random() * 0.9;
-
       h.style.cssText = `
-        position: fixed;
-        left: ${cx}px;
-        top: ${cy}px;
-        font-size: ${size}px;
-        pointer-events: none;
-        z-index: 4;
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.15) rotate(0deg);
-        transition: transform ${dur}s cubic-bezier(0.15, 0.9, 0.3, 1),
-                    opacity ${dur}s ease-out;
+        position: fixed; left: ${cx}px; top: ${cy}px;
+        font-size: ${size}px; pointer-events: none; z-index: 4;
+        opacity: 1; transform: translate(-50%,-50%) scale(0.15) rotate(0deg);
+        transition: transform ${dur}s cubic-bezier(0.15,0.9,0.3,1), opacity ${dur}s ease-out;
         will-change: transform, opacity;
-        filter: drop-shadow(0 0 10px rgba(255,110,196,0.85));
       `;
       frag.appendChild(h);
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          h.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.15) rotate(${rot}deg)`;
-          h.style.opacity = "0";
-        });
-      });
-
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        h.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.15) rotate(${rot}deg)`;
+        h.style.opacity = "0";
+      }));
       setTimeout(() => h.remove(), dur * 1000 + 200);
     }
-
     kissBurst.appendChild(frag);
-
     setTimeout(() => {
       kissBurst.classList.remove("active");
       setTimeout(() => { kissBurst.innerHTML = ""; }, 400);
       hideScreen(kissScreen);
-      setTimeout(startCountdown, 650);
+      setTimeout(startCountdown, 550);
     }, 2600);
   }
 
-  /* ================== 3) العد التنازلي ================== */
+  /* ================== العد التنازلي ================== */
   function startCountdown() {
     showScreen(countdownScreen);
     let n = 5;
     function tick() {
       if (n === 0) {
         hideScreen(countdownScreen);
-        setTimeout(startMain, 400);
+        setTimeout(startMain, 350);
         return;
       }
       countNum.textContent = n;
@@ -1264,23 +916,18 @@
     setTimeout(tick, 500);
   }
 
-  /* ================== 4) الشاشة الرئيسية ================== */
-  function typeLetter(text, el, charsPerSecond, onDone) {
-    let startTime = null;
-    let lastShown = -1;
-    const total   = text.length;
-
+  /* ================== الشاشة الرئيسية ================== */
+  function typeLetter(text, el, cps, onDone) {
+    let startTime = null, lastShown = -1;
+    const total = text.length;
     function frame(ts) {
       if (startTime === null) startTime = ts;
-      const elapsedSec = (ts - startTime) / 1000;
-      const shouldShow = Math.min(total, Math.floor(elapsedSec * charsPerSecond));
-
-      if (shouldShow !== lastShown) {
-        el.textContent = text.slice(0, shouldShow);
-        lastShown = shouldShow;
+      const idx = Math.min(total, Math.floor((ts - startTime) / 1000 * cps));
+      if (idx !== lastShown) {
+        el.textContent = text.slice(0, idx);
+        lastShown = idx;
       }
-
-      if (shouldShow < total) requestAnimationFrame(frame);
+      if (idx < total) requestAnimationFrame(frame);
       else if (onDone) onDone();
     }
     requestAnimationFrame(frame);
@@ -1288,6 +935,7 @@
 
   function startMain() {
     showScreen(mainScreen);
+    startMusicFull();
 
     typedLetterEl.textContent = "";
     typedLetterEl.classList.remove("done");
@@ -1295,7 +943,7 @@
     kissReplyBtn.classList.remove("show");
 
     setTimeout(() => {
-      typeLetter(letterText, typedLetterEl, 45, () => {
+      typeLetter(letterText, typedLetterEl, 55, () => {
         typedLetterEl.classList.add("done");
         heartsRow.classList.add("show");
         setTimeout(() => kissReplyBtn.classList.add("show"), 900);
@@ -1303,57 +951,19 @@
     }, 500);
   }
 
-  /* ================== زرار "بصي كده هنا" ================== */
+  /* ================== زرار واتساب ================== */
   kissReplyBtn.addEventListener("click", () => {
     const url = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(WA_MSG);
     const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (!win) {
-      window.location.href = url;
-    }
+    if (!win) window.location.href = url;
   });
 
-  /* ================== العناصر المتساقطة ================== */
-  function createFallingItem() {
-    const el = document.createElement("div");
-    el.className = "falling";
-
-    const isName = Math.random() < 0.45;
-
-    if (isName) {
-      el.classList.add("name");
-      el.textContent = NAMES[Math.floor(Math.random() * NAMES.length)];
-      el.style.fontSize = (14 + Math.random() * 13) + "px";
-    } else {
-      el.classList.add("emoji");
-      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-      el.style.fontSize = (18 + Math.random() * 24) + "px";
-    }
-
-    el.style.left = (Math.random() * 96) + "vw";
-
-    const duration = 9 + Math.random() * 11;
-    el.style.animationDuration = duration + "s";
-    el.style.animationDelay    = (-Math.random() * duration) + "s";
-
-    return el;
-  }
-
-  function startFalling(count) {
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      frag.appendChild(createFallingItem());
-    }
-    fallingLayer.appendChild(frag);
-  }
-
-  startFalling(fallingCount);
-
-  /* ================== إيقاف الأنيميشن لما التاب يتقفل ================== */
+  /* ================== إيقاف شامل عند إخفاء التاب ================== */
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      fallingLayer.classList.add("paused");
+      document.body.classList.add("paused");
     } else {
-      fallingLayer.classList.remove("paused");
+      document.body.classList.remove("paused");
       updateCounters();
     }
   });
